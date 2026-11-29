@@ -13,9 +13,9 @@ A dedicated ATP men's singles prediction project. The previous football-model di
 
 ## Model status
 
-This is a baseline research model, not a validated forecasting product. The initial probability is based on Elo. The selected best-of-three or best-of-five format is shown as context but is not yet calibrated into the probability. Serve/return strength, recent form, workload, injury status and bookmaker closing odds are not yet integrated.
+The initial model is an experimental Elo baseline, not a validated forecasting product. The selected best-of-three or best-of-five format is shown as context but is not yet calibrated into the probability. Serve/return strength, recent form, workload, injury status and bookmaker closing odds are not yet integrated.
 
-Do not interpret the outputs as betting advice. No player, ranking or match result is fabricated by the application; missing data is reported.
+Do not interpret outputs as betting advice. No player, ranking or match result is fabricated by the application.
 
 ## Data
 
@@ -23,7 +23,7 @@ Historical match results and weekly ranking snapshots are downloaded from the pu
 - Match results: https://github.com/JeffSackmann/tennis_atp
 - Ranking history: https://github.com/JeffSackmann/tennis_atp/blob/master/atp_rankings_20s.csv
 
-Review the source repository's licence and terms before redistribution or commercial use. The data source is community-maintained and is not an official ATP API.
+Review the source repository's licence and terms before redistribution or commercial use. This community-maintained dataset is not an official ATP API.
 
 ## Setup
 
@@ -43,13 +43,23 @@ Run tests:
 pytest
 ```
 
-## Next research milestones
+## Evaluation
+
+Run a chronological backtest on the downloaded match data:
+
+```bash
+python scripts/backtest_atp.py
+```
+
+The backtest predicts matches using only ratings from earlier dates; all matches on the same date are scored before that date's results update the model. It reports winner-pick accuracy, Brier score and log loss against simple reference baselines. This is not a comparison with bookmaker odds.
+
+## Research milestones
 
 1. Verify match and ranking data coverage, IDs and date freshness.
-2. Build chronological walk-forward evaluation against no-vig closing odds on identical matches.
+2. Build a validated chronological walk-forward evaluation.
 3. Add serve/return statistics with sample-size shrinkage.
 4. Add recent-form and rest/load features only if they improve out-of-sample scores.
 5. Calibrate probabilities separately by match format and surface if supported by sufficient data.
-6. Add a live fixture feed only after the offline model is reliable.
+6. Find a properly licensed, timestamped historical odds source and compare model probabilities with de-vigged closing odds on identical matches.
 
 Report sample size, Brier score, log loss, calibration and confidence intervals. Passing unit tests proves code behavior, not predictive performance.
