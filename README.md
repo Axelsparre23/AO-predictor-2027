@@ -1,57 +1,55 @@
-# AO Predictor 2027
+# ATP Top 100 Predictor
 
-An evolving data-driven project for forecasting the 2027 Australian Open men's and women's singles. The current model is an Elo baseline with a Monte Carlo knockout-draw simulator.
+A dedicated ATP men's singles prediction project. The previous football-model direction is discontinued; this repository now focuses on individual ATP players and pre-match win probabilities.
 
-## Implemented
-- Separate ATP and WTA historical match CSV ingestion.
-- Download script for public annual match datasets, with source URLs and UTC download timestamps recorded in a manifest.
-- Overall Elo and hard-court Elo ratings.
-- Head-to-head match win probabilities.
-- Monte Carlo single-elimination draw simulation, including byes, advancement probabilities and title probabilities.
-- Accuracy, Brier score and log-loss metric utility.
-- Streamlit dashboard for match predictions and user-entered test draws.
-- Unit tests for core model, data loader and simulator behavior.
+## Scope
 
-## Important limitations
-This is not yet a validated Australian Open 2027 forecast. The current Elo model is uncalibrated and does not yet account for serve/return matchups, recent form, injuries, withdrawals, fatigue, weather, or the ATP best-of-five versus WTA best-of-three format. The simulator uses the order of entrants exactly as entered; it does not know the official draw or seeding. Do not treat outputs as betting advice. No player entries, injuries, match data or performance results are fabricated.
+- ATP singles only.
+- Current top 100 based on the latest weekly ATP ranking snapshot in the downloaded ranking dataset.
+- Head-to-head predictions between top-100 players.
+- Overall Elo blended with surface-specific Elo for hard, clay, grass and carpet.
+- Ranking snapshot date and historical match-data coverage displayed in the app.
+- Strictly pre-match ratings: all matches on the same date are predicted from ratings available before that date.
 
-## Data sources and download
-Historical match results are from the public Jeff Sackmann datasets:
-- ATP: https://github.com/JeffSackmann/tennis_atp
-- WTA: https://github.com/JeffSackmann/tennis_wta
+## Model status
 
-Install dependencies, then download the years you want. Example:
+This is a baseline research model, not a validated forecasting product. The initial probability is based on Elo. The selected best-of-three or best-of-five format is shown as context but is not yet calibrated into the probability. Serve/return strength, recent form, workload, injury status and bookmaker closing odds are not yet integrated.
 
-    python scripts/download_data.py --tour atp --years 2022 2023 2024 2025 2026
-    python scripts/download_data.py --tour wta --years 2022 2023 2024 2025 2026
+Do not interpret the outputs as betting advice. No player, ranking or match result is fabricated by the application; missing data is reported.
 
-Files are saved in data/raw/ and download_manifest.json records each source URL and retrieval time. If a year is unavailable at the source, the script reports the HTTP error and does not create a fake file. Review dataset coverage before relying on predictions.
+## Data
 
-## Run locally
+Historical match results and weekly ranking snapshots are downloaded from the public Jeff Sackmann ATP datasets:
+- Match results: https://github.com/JeffSackmann/tennis_atp
+- Ranking history: https://github.com/JeffSackmann/tennis_atp/blob/master/atp_rankings_20s.csv
 
-    python -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
-    streamlit run app.py
+Review the source repository's licence and terms before redistribution or commercial use. The data source is community-maintained and is not an official ATP API.
+
+## Setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/download_data.py --years 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 --rankings
+streamlit run app.py
+```
+
+On Windows, activate the virtual environment with `.venv\\Scripts\\activate`.
 
 Run tests:
 
-    pytest
+```bash
+pytest
+```
 
-## Dashboard use
-1. Select ATP or WTA.
-2. Select two players for a baseline match probability.
-3. For a draw simulation, select entrants in their intended bracket order.
-4. Set the simulation count and random seed, then run the simulation.
+## Next research milestones
 
-The dashboard labels this as a user-entered test draw, not the official 2027 draw. For a non-power-of-two draw, remaining bracket positions are padded with byes at the end. Supply a correctly seeded and positioned draw before interpreting its probabilities.
+1. Verify match and ranking data coverage, IDs and date freshness.
+2. Build chronological walk-forward evaluation against no-vig closing odds on identical matches.
+3. Add serve/return statistics with sample-size shrinkage.
+4. Add recent-form and rest/load features only if they improve out-of-sample scores.
+5. Calibrate probabilities separately by match format and surface if supported by sufficient data.
+6. Add a live fixture feed only after the offline model is reliable.
 
-## Model and evaluation roadmap
-- Implement strict chronological walk-forward backtesting and probability calibration.
-- Add opponent-adjusted recent form and serve/return features.
-- Incorporate reliable rest/fatigue, injury and withdrawal information with source timestamps.
-- Model ATP best-of-five and WTA best-of-three match formats.
-- Obtain the official draw and simulate actual bracket advancement.
-- Report sample size, accuracy, Brier score, log loss and calibration before making performance claims.
-
-A passing unit test suite verifies code behavior, not predictive accuracy.
+Report sample size, Brier score, log loss, calibration and confidence intervals. Passing unit tests proves code behavior, not predictive performance.
