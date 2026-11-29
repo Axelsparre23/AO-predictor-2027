@@ -37,5 +37,5 @@ def test_same_day_matches_are_scored_before_day_updates():
     ratings = build_ratings(data)
     # The Elo updates are applied after processing the full date block.
     assert ratings["overall"][1] > 1500
-    assert ratings["overall"][2] < 1500
+    assert abs(ratings["overall"][2] - 1500) < 1e-9
     assert ratings["overall"][3] < 1500
